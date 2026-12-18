@@ -1,0 +1,232 @@
+/* Isolated styles for openGym Pi Agent chat view & floating entry button */
+
+.pi-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  background: var(--accent, #22c55e);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.pi-fab:active {
+  transform: scale(0.95);
+}
+
+.pi-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 760px;
+  margin: 0 auto;
+  background: var(--bg, #0f1115);
+  color: var(--text, #f5f5f5);
+}
+
+.pi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
+  border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+  background: var(--surface, rgba(255, 255, 255, 0.03));
+}
+.pi-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pi-title-wrap {
+  min-width: 0;
+}
+.pi-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pi-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted, #9ca3af);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pi-icon-btn {
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+  background: transparent;
+  color: inherit;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pi-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pi-banner {
+  margin: 10px 14px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: inherit;
+}
+.pi-banner.error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.pi-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pi-empty {
+  margin: auto 0;
+  text-align: center;
+  padding: 20px 10px;
+}
+.pi-empty h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.pi-empty p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--muted, #9ca3af);
+}
+.pi-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pi-chip {
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.28));
+  background: var(--surface, rgba(255, 255, 255, 0.04));
+  color: inherit;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pi-msg {
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.pi-msg.user {
+  align-self: flex-end;
+  background: var(--accent, #22c55e);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.pi-msg.assistant {
+  align-self: flex-start;
+  background: var(--surface, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+  border-bottom-left-radius: 4px;
+}
+
+.pi-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.pi-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.15);
+  color: var(--muted, #9ca3af);
+}
+.pi-tool-pill.done {
+  color: var(--accent, #22c55e);
+}
+.pi-tool-pill.err {
+  color: #ef4444;
+}
+
+.pi-thinking {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--muted, #9ca3af);
+}
+.pi-thinking summary {
+  cursor: pointer;
+}
+.pi-thinking pre {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  opacity: 0.85;
+}
+
+.pi-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  border-top: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+  background: var(--surface, rgba(255, 255, 255, 0.03));
+}
+.pi-input {
+  flex: 1;
+  min-height: 42px;
+  max-height: 140px;
+  resize: none;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: var(--bg, transparent);
+  color: inherit;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.4;
+}
+.pi-send {
+  height: 42px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent, #22c55e);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pi-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -126,6 +126,9 @@ ENV MEDIA_UPLOAD_MAX=112m
 # Where /mcp goes, the optional mcp container (docs/MCP_REMOTE.md).
 ENV MCP_BACKEND=mcp
 ENV MCP_PORT=3100
+# Isolated Pi Agent sidecar (docker-compose.override.yml).
+ENV PI_AGENT_BACKEND=pi-agent
+ENV PI_AGENT_PORT=3200
 # Sent on every page and file. Scripts run only from this origin, plus the one inline script in
 # frontend/index.html by its hash (src/lib/csp.test.js keeps the two in step). The only frame
 # allowed is the privacy-enhanced YouTube player (youtube-nocookie.com) an exercise's video link

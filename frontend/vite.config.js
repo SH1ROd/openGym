@@ -119,6 +119,7 @@ export default defineConfig({
     // server needs to be told the workspace is wider than frontend/.
     fs: { allow: ['..'] },
     proxy: {
+      '/api/pi-agent': { target: process.env.PI_AGENT_TARGET || 'http://127.0.0.1:3200', changeOrigin: true },
       '/api': { target: backend, changeOrigin: true, headers: { Origin: apiOrigin } },
       ...(media ? {
         '/exercise-media': { target: media, changeOrigin: true }

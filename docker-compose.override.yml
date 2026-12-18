@@ -1,0 +1,32 @@
+# Isolated Pi Agent sidecar extension (keeps upstream docker-compose.yml untouched).
+# Docker Compose automatically merges this file with docker-compose.yml.
+#
+# Quick start:
+#   1. Copy pi-agent/.env.example values into your .env (set DEEPSEEK_API_KEY, OPENGYM_MCP_TOKEN, MCP=on)
+#   2. Run: COMPOSE_PROFILES=mcp docker compose up -d --build web pi-agent
+#      (api and mcp stay on official upstream images!)
+
+services:
+  web:
+    environment:
+      - PI_AGENT_BACKEND=${PI_AGENT_BACKEND:-pi-agent}
+      - PI_AGENT_PORT=${PI_AGENT_PORT:-3200}
+
+  pi-agent:
+    build:
+      context: ./pi-agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      api:
+        condition: service_started
+      mcp:
+        condition: service_started
+    environment:
+      - PI_AGENT_PORT=${PI_AGENT_PORT:-3200}
+      - OPENGYM_API_URL=http://${BACKEND:-api}:${PORT:-3000}
+      - OPENGYM_MCP_URL=http://${MCP_BACKEND:-mcp}:${MCP_PORT:-3100}/mcp
+      - DATA_DIR=/pi-agent-data
+    volumes:
+      - ./pi-agent/data:/pi-agent-data

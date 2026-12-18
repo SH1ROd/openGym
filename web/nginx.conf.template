@@ -142,6 +142,31 @@ server {
         return 503 '{"jsonrpc":"2.0","error":{"code":-32000,"message":"MCP is not running on this openGym server (docs/MCP_REMOTE.md)"},"id":null}';
     }
 
+    # Isolated Pi Agent sidecar (pi-agent/): longest prefix beats /api/.
+    # SSE streaming requires proxy_buffering off and generous read timeout.
+    location ^~ ${BASE_PATH}/api/pi-agent/ {
+        client_max_body_size 2m;
+        resolver ${RESOLVER} valid=10s ipv6=off;
+        set $pi_agent_upstream http://${PI_AGENT_BACKEND}:${PI_AGENT_PORT};
+        proxy_pass $pi_agent_upstream$api_request_uri;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+        error_page 502 504 = @pi_agent_off;
+    }
+    location @pi_agent_off {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        return 503 '{"error":"Pi Agent sidecar is not running. Start with docker-compose.override.yml."}';
+    }
+
     # Photos and videos of custom exercises (PUT and GET under api/media/). Nginx picks the
     # longest matching prefix, so this block takes those requests from the one above wherever it
     # sits. Same upstream, resolver and headers; what differs is the body. A video may be tens of

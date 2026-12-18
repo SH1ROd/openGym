@@ -1,0 +1,16 @@
+{
+  "name": "opengym-pi-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Pi Agent sidecar service for openGym (connects to openGym MCP over HTTP + DeepSeek/OpenAI-compatible LLM)",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@mariozechner/pi-agent-core": "^0.73.1",
+    "@mariozechner/pi-ai": "^0.73.1",
+    "@modelcontextprotocol/sdk": "^1.32.3"
+  }
+}
