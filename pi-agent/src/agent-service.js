@@ -145,7 +145,8 @@ export async function authenticateRequest(req, cfg) {
     const res = await fetch(`${cfg.apiUrl}/api/me`, { headers });
     if (!res.ok) return null;
     const data = await res.json();
-    return data && data.id ? data : null;
+    const user = data?.user || data;
+    return user && user.id ? user : null;
   } catch {
     return null;
   }

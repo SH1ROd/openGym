@@ -34,7 +34,7 @@ export default function PiAgentView() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(true)
   const [streaming, setStreaming] = useState(false)
-  const [meta, setMeta] = useState({ model: '', llmConfigured: true, mcpConfigured: true, memory: '' })
+  const [meta, setMeta] = useState({ model: '', llmConfigured: false, mcpConfigured: false, memory: '' })
   const [warning, setWarning] = useState('')
   const [error, setError] = useState('')
   const [showMemory, setShowMemory] = useState(false)
@@ -228,8 +228,12 @@ export default function PiAgentView() {
           <div className="pi-title-wrap">
             <h1 className="pi-title">AI 私教 · Pi Agent</h1>
             <p className="pi-subtitle">
-              {meta.model ? `${meta.model} · ` : ''}
-              {meta.mcpConfigured ? '已连接训练数据工具' : '未连接 MCP'}
+              {loading ? '连接中…' : (
+                <>
+                  {meta.model ? `${meta.model} · ` : ''}
+                  {meta.mcpConfigured ? '已连接训练数据工具' : '未配置 MCP Token（仅聊天与记忆）'}
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -301,7 +305,7 @@ export default function PiAgentView() {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="直接用语音输入说反馈、记组数或改计划…"
+          placeholder="语音或打字：记组数、改计划、问私教…"
           disabled={streaming}
         />
         <button
