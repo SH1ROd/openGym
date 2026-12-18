@@ -20,32 +20,51 @@ export function getConfig() {
     mcpToken: (process.env.OPENGYM_MCP_TOKEN || '').trim(),
     llmApiKey: (process.env.PI_LLM_API_KEY || process.env.DEEPSEEK_API_KEY || '').trim(),
     llmBaseUrl: (process.env.PI_LLM_BASE_URL || 'https://api.deepseek.com/v1').replace(/\/+$/, ''),
-    llmModel: (process.env.PI_LLM_MODEL || 'deepseek-chat').trim(),
+    llmModel: (process.env.PI_LLM_MODEL || 'deepseek-flash').trim(),
+    llmThinking: (process.env.PI_LLM_THINKING || 'high').trim().toLowerCase(),
     systemPromptExtra: (process.env.PI_SYSTEM_PROMPT_EXTRA || '').trim(),
   };
 }
 
 export function resolveModel(cfg) {
-  // Try pi-ai's built-in DeepSeek model definition first when using DeepSeek defaults
-  if (cfg.llmBaseUrl.includes('deepseek.com')) {
+  const isDeepSeek = cfg.llmBaseUrl.includes('deepseek.com');
+  if (isDeepSeek) {
     try {
       const m = getModel('deepseek', cfg.llmModel);
       if (m) return { ...m, baseUrl: cfg.llmBaseUrl };
     } catch {
-      // fall through to custom OpenAI-compatible model
+      // fall through to DeepSeek V4 / custom definition
     }
+    const isV4 = /flash|v4|reasoner|r1/i.test(cfg.llmModel);
+    return {
+      id: cfg.llmModel,
+      name: cfg.llmModel,
+      api: 'openai-completions',
+      provider: 'deepseek',
+      baseUrl: cfg.llmBaseUrl,
+      compat: {
+        requiresReasoningContentOnAssistantMessages: true,
+        thinkingFormat: 'deepseek',
+      },
+      reasoning: isV4,
+      thinkingLevelMap: { minimal: 'low', low: 'low', medium: 'high', high: 'high', xhigh: 'max' },
+      input: ['text'],
+      cost: { input: 0.14, output: 0.28, cacheRead: 0.0028, cacheWrite: 0 },
+      contextWindow: isV4 ? 1000000 : 64000,
+      maxTokens: isV4 ? 65536 : 8192,
+    };
   }
   return {
     id: cfg.llmModel,
     name: cfg.llmModel,
     api: 'openai-completions',
-    provider: 'deepseek',
+    provider: 'openai',
     baseUrl: cfg.llmBaseUrl,
-    reasoning: /reasoner|r1/i.test(cfg.llmModel),
+    reasoning: /reasoner|r1|thinking/i.test(cfg.llmModel),
     input: ['text'],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    contextWindow: 64000,
-    maxTokens: 8192,
+    contextWindow: 128000,
+    maxTokens: 16384,
   };
 }
 
@@ -185,11 +204,14 @@ export async function createUserAgent({ cfg, uid, onWriteSuccess }) {
   const history = loadTranscript(cfg.dataDir, uid);
   const model = resolveModel(cfg);
 
+  const allowedThinking = new Set(['off', 'minimal', 'low', 'medium', 'high', 'xhigh']);
+  const thinkingLevel = model.reasoning && allowedThinking.has(cfg.llmThinking) ? cfg.llmThinking : 'off';
+
   const agent = new Agent({
     initialState: {
       systemPrompt: buildSystemPrompt(cfg.dataDir, uid, cfg.systemPromptExtra),
       model,
-      thinkingLevel: model.reasoning ? 'medium' : 'off',
+      thinkingLevel,
       tools,
       messages: history,
     },
