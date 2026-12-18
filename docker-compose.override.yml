@@ -28,5 +28,11 @@ services:
       - OPENGYM_API_URL=http://${BACKEND:-api}:${PORT:-3000}
       - OPENGYM_MCP_URL=http://${MCP_BACKEND:-mcp}:${MCP_PORT:-3100}/mcp
       - DATA_DIR=/pi-agent-data
+      - REPO_DIR=/repo
     volumes:
       - ./pi-agent/data:/pi-agent-data
+      # Read-only source & docs for self-diagnosis (never mounts ./data or .env)
+      - ./docs:/repo/docs:ro
+      - ./api:/repo/api:ro
+      - ./mcp/src:/repo/mcp/src:ro
+      - ./frontend/src:/repo/frontend/src:ro

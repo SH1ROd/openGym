@@ -5,6 +5,7 @@
  *   DELETE /api/pi-agent/history  - reset current user's transcript
  *   POST   /api/pi-agent/chat     - SSE streaming chat with tool execution
  */
+import fs from 'node:fs';
 import http from 'node:http';
 import {
   authenticateRequest,
@@ -81,6 +82,7 @@ async function handleRequest(req, res) {
       llmConfigured: !!cfg.llmApiKey,
       mcpConfigured: !!cfg.mcpToken,
       mcpTools,
+      repoMounted: !!cfg.repoDir && fs.existsSync(cfg.repoDir),
       ...(mcpError ? { mcpError } : {}),
     });
   }
